@@ -1,0 +1,21 @@
+# Virtual environment
+.venv/
+
+# Data and model files (never committed)
+data/
+models/
+mlruns/
+
+# Secrets
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Test / lint cache
+.pytest_cache/
+.ruff_cache/
