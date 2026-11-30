@@ -63,6 +63,23 @@ def validate_data(df):
         raise ValueError("Data has duplicate customer IDs")
 
 
+def find_next_batch_number(predictions_dir):
+    """Return the number of the first batch that has no predictions file yet.
+
+    For example, if batch_1_predictions.csv and batch_2_predictions.csv exist,
+    the next batch is 3. When all batches are done, stop with a clear message.
+    """
+    for batch_number in range(1, config.NUMBER_OF_BATCHES + 1):
+        predictions_file = predictions_dir / f"batch_{batch_number}_predictions.csv"
+        if not predictions_file.exists():
+            return batch_number
+
+    raise ValueError(
+        f"All {config.NUMBER_OF_BATCHES} batches already predicted. "
+        f"Delete the files in {predictions_dir} to start again."
+    )
+
+
 def split_features_target(df):
     """Split the data into features (X) and target (y: 1 = churned, 0 = stayed)."""
     X = df.drop(columns=[config.ID_COLUMN, config.TARGET_COLUMN])
