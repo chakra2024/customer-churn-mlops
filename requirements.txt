@@ -1,5 +1,13 @@
-pandas
-scikit-learn
-matplotlib
-seaborn
-jupyter
+# Data and modeling
+pandas==3.1.1
+scikit-learn==1.9.1
+joblib==1.6.0
+
+# Charts and notebooks
+matplotlib==3.11.2
+seaborn==0.13.2
+jupyter==1.1.1
+
+# Tests and code style
+pytest==9.2.0
+ruff==0.17.6

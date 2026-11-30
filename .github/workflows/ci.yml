@@ -1,0 +1,29 @@
+# Continuous integration: check code style and run the tests on GitHub's servers
+name: CI
+
+# Run on every push to any branch, and on every pull request
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get the code from the repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install packages
+        run: pip install -r requirements.txt
+
+      - name: Check code style with ruff
+        run: ruff check .
+
+      - name: Run tests with pytest
+        run: pytest -v
