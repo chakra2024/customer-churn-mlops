@@ -12,7 +12,8 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 # Data files
 RAW_FILE = PROJECT_DIR / "data" / "raw" / "WA_Fn-UseC_-Telco-Customer-Churn.csv"
 HISTORICAL_FILE = PROJECT_DIR / "data" / "processed" / "historical.csv"
-BATCHES_DIR = PROJECT_DIR / "data" / "batches"
+BATCHES_DIR = PROJECT_DIR / "data" / "customer_batches"  # new customers, without Churn
+ACTUAL_CHURN_DIR = PROJECT_DIR / "data" / "actual_churn"  # the real answers, used only for monitoring
 PREDICTIONS_DIR = PROJECT_DIR / "data" / "predictions"
 
 # Saved model
