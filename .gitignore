@@ -6,6 +6,9 @@ data/
 models/
 mlruns/
 
+# Airflow task logs
+logs/
+
 # Secrets
 .env
 

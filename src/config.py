@@ -12,11 +12,17 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 # Data files
 RAW_FILE = PROJECT_DIR / "data" / "raw" / "WA_Fn-UseC_-Telco-Customer-Churn.csv"
 HISTORICAL_FILE = PROJECT_DIR / "data" / "processed" / "historical.csv"
-BATCHES_DIR = PROJECT_DIR / "data" / "batches"
+CLEAN_FILE = PROJECT_DIR / "data" / "processed" / "historical_clean.csv"  # historical data after cleaning
+TEST_SET_FILE = PROJECT_DIR / "data" / "processed" / "test_set.csv"  # the 20% test rows, used to evaluate the model
+BATCHES_DIR = PROJECT_DIR / "data" / "customer_batches"  # new customers, without Churn
+ACTUAL_CHURN_DIR = PROJECT_DIR / "data" / "actual_churn"  # the real answers, used only for monitoring
+CURRENT_BATCH_FILE = PROJECT_DIR / "data" / "processed" / "current_batch.csv"  # the batch being predicted, cleaned
 PREDICTIONS_DIR = PROJECT_DIR / "data" / "predictions"
+MONITORING_FILE = PROJECT_DIR / "data" / "monitoring" / "batch_scores.csv"  # model scores for each predicted batch
 
 # Saved model
 MODEL_FILE = PROJECT_DIR / "models" / "churn_model.joblib"
+METRICS_FILE = PROJECT_DIR / "models" / "metrics.json"  # the trained model's test scores (accuracy ... ROC-AUC)
 
 # Column names
 ID_COLUMN = "customerID"

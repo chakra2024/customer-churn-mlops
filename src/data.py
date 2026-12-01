@@ -32,13 +32,15 @@ def clean_data(raw_df):
     return clean_df
 
 
-def validate_data(df):
-    """Check that the cleaned data is ready for training. Raise an error if not."""
-    required_columns = (
-        [config.ID_COLUMN, config.TARGET_COLUMN]
-        + config.NUMERIC_COLUMNS
-        + config.CATEGORICAL_COLUMNS
-    )
+def validate_data(df, has_target=True):
+    """Check that the cleaned data is ready to use. Raise an error if not.
+
+    has_target=True  for training data, which must contain Churn.
+    has_target=False for new customers, who have no Churn yet. The Churn checks are skipped.
+    """
+    required_columns = [config.ID_COLUMN] + config.NUMERIC_COLUMNS + config.CATEGORICAL_COLUMNS
+    if has_target:
+        required_columns.append(config.TARGET_COLUMN)
 
     # Every column the model needs must be present
     missing_columns = []
@@ -48,10 +50,11 @@ def validate_data(df):
     if len(missing_columns) > 0:
         raise ValueError(f"Missing columns: {missing_columns}")
 
-    # The target may only contain "Yes" or "No"
-    churn_values = set(df[config.TARGET_COLUMN].unique())
-    if not churn_values.issubset({"Yes", "No"}):
-        raise ValueError(f"Churn must be 'Yes' or 'No', found: {churn_values}")
+    # The target may only contain "Yes" or "No" (only checked when there is a target)
+    if has_target:
+        churn_values = set(df[config.TARGET_COLUMN].unique())
+        if not churn_values.issubset({"Yes", "No"}):
+            raise ValueError(f"Churn must be 'Yes' or 'No', found: {churn_values}")
 
     # There must be no empty values left after cleaning
     missing_count = df[required_columns].isna().sum().sum()
@@ -61,6 +64,23 @@ def validate_data(df):
     # Each customer must appear only once
     if df[config.ID_COLUMN].duplicated().any():
         raise ValueError("Data has duplicate customer IDs")
+
+
+def find_next_batch_number(predictions_dir):
+    """Return the number of the first batch that has no predictions file yet.
+
+    For example, if batch_1_predictions.csv and batch_2_predictions.csv exist,
+    the next batch is 3. When all batches are done, stop with a clear message.
+    """
+    for batch_number in range(1, config.NUMBER_OF_BATCHES + 1):
+        predictions_file = predictions_dir / f"batch_{batch_number}_predictions.csv"
+        if not predictions_file.exists():
+            return batch_number
+
+    raise ValueError(
+        f"All {config.NUMBER_OF_BATCHES} batches already predicted. "
+        f"Delete the files in {predictions_dir} to start again."
+    )
 
 
 def split_features_target(df):

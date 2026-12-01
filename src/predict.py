@@ -8,6 +8,7 @@ import sys
 
 import joblib
 import pandas as pd
+from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
 
 from src import config
 from src.data import clean_data, load_data
@@ -36,6 +37,32 @@ def predict_churn(model, customers_df):
     results_df["churn_probability"] = probabilities.round(3)
     results_df["churn_prediction"] = pd.Series(predictions).map({1: "Yes", 0: "No"})
     return results_df
+
+
+def score_predictions(predictions_df, batch_df):
+    """Compare the predictions with the real Churn values of the same customers.
+
+    Used for monitoring: it shows how well the model works on each new batch.
+    Returns a dictionary with counts and scores.
+    """
+    # Put each customer's prediction next to the real answer
+    compare_df = predictions_df.merge(
+        batch_df[[config.ID_COLUMN, config.TARGET_COLUMN]],
+        on=config.ID_COLUMN,
+    )
+    actual = compare_df[config.TARGET_COLUMN].map({"Yes": 1, "No": 0})
+    predicted = compare_df["churn_prediction"].map({"Yes": 1, "No": 0})
+
+    scores = {
+        "customers": len(compare_df),
+        "actual_churners": int(actual.sum()),
+        "predicted_churners": int(predicted.sum()),
+        "accuracy": round(accuracy_score(actual, predicted), 3),
+        "precision": round(precision_score(actual, predicted, zero_division=0), 3),
+        "recall": round(recall_score(actual, predicted, zero_division=0), 3),
+        "f1": round(f1_score(actual, predicted, zero_division=0), 3),
+    }
+    return scores
 
 
 def main():

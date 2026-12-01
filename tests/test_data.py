@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from src.data import clean_data, validate_data
+from src.data import clean_data, find_next_batch_number, validate_data
 from tests.sample_data import make_customers
 
 
@@ -36,3 +36,20 @@ def test_validate_data_fails_on_unexpected_churn_value():
 
     with pytest.raises(ValueError):
         validate_data(customers_df)
+
+
+def test_find_next_batch_number_skips_batches_already_predicted(tmp_path):
+    """If batches 1 and 2 already have predictions files, the next batch must be 3."""
+    # tmp_path is an empty temporary folder that pytest creates for this test
+    (tmp_path / "batch_1_predictions.csv").write_text("done")
+    (tmp_path / "batch_2_predictions.csv").write_text("done")
+
+    assert find_next_batch_number(tmp_path) == 3
+
+
+def test_validate_data_accepts_new_customers_without_churn():
+    """New customers have no Churn column yet, so validation with has_target=False must pass."""
+    new_customers_df = make_customers().drop(columns=["Churn"])
+
+    # No error means the test passes
+    validate_data(new_customers_df, has_target=False)

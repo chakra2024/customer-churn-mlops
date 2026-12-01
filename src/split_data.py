@@ -1,6 +1,8 @@
 """Split the raw data into historical data and batches of "new customers".
 
-This is the same split as notebooks/00_data_split.ipynb. Run it once with:
+This is the same split as notebooks/00_data_split.ipynb, but each batch is saved
+in two parts: the customers without Churn, and their real Churn separately.
+Run it once with:
     python -m src.split_data
 """
 
@@ -58,12 +60,19 @@ def main():
     historical_df.to_csv(config.HISTORICAL_FILE, index=False)
     print(f"Saved {config.HISTORICAL_FILE.name}: {len(historical_df)} rows")
 
-    # Save each batch as batch_1.csv, batch_2.csv, ...
+    # Save each batch in two parts, both named batch_1.csv, batch_2.csv, ...
+    # - customer_batches/: the new customers WITHOUT Churn (what the prediction pipeline sees)
+    # - actual_churn/: customerID and the real Churn (used later, only for monitoring)
     config.BATCHES_DIR.mkdir(parents=True, exist_ok=True)
+    config.ACTUAL_CHURN_DIR.mkdir(parents=True, exist_ok=True)
     for batch_number, batch_df in enumerate(batches, start=1):
-        batch_file = config.BATCHES_DIR / f"batch_{batch_number}.csv"
-        batch_df.to_csv(batch_file, index=False)
-        print(f"Saved {batch_file.name}: {len(batch_df)} rows")
+        customers_df = batch_df.drop(columns=[config.TARGET_COLUMN])
+        customers_df.to_csv(config.BATCHES_DIR / f"batch_{batch_number}.csv", index=False)
+
+        actual_churn_df = batch_df[[config.ID_COLUMN, config.TARGET_COLUMN]]
+        actual_churn_df.to_csv(config.ACTUAL_CHURN_DIR / f"batch_{batch_number}.csv", index=False)
+
+        print(f"Saved batch_{batch_number}.csv: {len(batch_df)} customers")
 
 
 if __name__ == "__main__":
