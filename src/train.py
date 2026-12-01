@@ -1,10 +1,12 @@
-"""Train the churn model, evaluate it and save it.
+"""Train the churn model, evaluate it, save it and log the run to MLflow.
 
 Run with:
     python -m src.train
 """
 
 import joblib
+import mlflow
+import mlflow.sklearn
 from sklearn.compose import ColumnTransformer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score, roc_auc_score
@@ -74,6 +76,43 @@ def save_model(model, file_path):
     joblib.dump(model, file_path)
 
 
+def log_to_mlflow(model, metrics, training_rows):
+    """Record this training run in MLflow and register the model as a new version.
+
+    Saves the settings (params), the test scores (metrics) and the model itself.
+    The MLflow server must be running (docker compose up -d).
+    """
+    mlflow.set_tracking_uri(config.MLFLOW_TRACKING_URI)
+    mlflow.set_experiment(config.MLFLOW_EXPERIMENT_NAME)
+
+    with mlflow.start_run() as run:
+        # The settings used for this run
+        mlflow.log_params(
+            {
+                "model_type": "LogisticRegression",
+                "C": config.MODEL_C,
+                "class_weight": config.MODEL_CLASS_WEIGHT,
+                "test_size": config.TEST_SIZE,
+                "random_seed": config.RANDOM_SEED,
+                "training_rows": training_rows,
+            }
+        )
+
+        # The test scores (accuracy, precision, recall, f1, roc_auc)
+        mlflow.log_metrics(metrics)
+
+        # The trained pipeline, also registered as a new version of churn_model.
+        # "pickle" is Python's standard save format (like joblib), so no extra library is needed.
+        mlflow.sklearn.log_model(
+            model,
+            name="model",
+            serialization_format="pickle",
+            registered_model_name=config.REGISTERED_MODEL_NAME,
+        )
+
+    print(f"Run logged to MLflow (run id: {run.info.run_id})")
+
+
 def main():
     """Load and prepare the data, train the model, print its scores and save it."""
     raw_df = load_data(config.HISTORICAL_FILE)
@@ -100,6 +139,8 @@ def main():
 
     save_model(model, config.MODEL_FILE)
     print(f"Model saved to {config.MODEL_FILE}")
+
+    log_to_mlflow(model, metrics, training_rows=len(X_train))
 
 
 if __name__ == "__main__":

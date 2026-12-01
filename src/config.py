@@ -4,6 +4,7 @@ All other files import their settings from here, so a value only has to be
 changed in one place.
 """
 
+import os
 from pathlib import Path
 
 # Project folder (the folder that contains "src")
@@ -23,6 +24,13 @@ MONITORING_FILE = PROJECT_DIR / "data" / "monitoring" / "batch_scores.csv"  # mo
 # Saved model
 MODEL_FILE = PROJECT_DIR / "models" / "churn_model.joblib"
 METRICS_FILE = PROJECT_DIR / "models" / "metrics.json"  # the trained model's test scores (accuracy ... ROC-AUC)
+
+# MLflow settings
+# Address of the MLflow server. Docker Compose sets MLFLOW_TRACKING_URI to http://mlflow:5000
+# for the Airflow containers. On the laptop it is not set, so localhost is used.
+MLFLOW_TRACKING_URI = os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5000")
+MLFLOW_EXPERIMENT_NAME = "churn-prediction"  # the "folder" in MLflow that holds all our runs
+REGISTERED_MODEL_NAME = "churn_model"  # the model's name in the MLflow Model Registry
 
 # Column names
 ID_COLUMN = "customerID"
