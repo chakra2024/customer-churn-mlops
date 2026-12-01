@@ -1,4 +1,4 @@
-# Settings for ruff, the code style checker (run with: ruff check .)
+# Settings for ruff (code style checker) and pytest (tests)
 
 [tool.ruff]
 line-length = 120
@@ -8,3 +8,9 @@ extend-exclude = ["notebooks"]
 [tool.ruff.lint]
 # E = style errors, F = mistakes such as unused imports, I = import order
 select = ["E", "F", "I"]
+
+
+# Settings for pytest (run with: pytest)
+[tool.pytest.ini_options]
+# Only look for tests in tests/ (Airflow's logs/ folder has files Windows cannot read)
+testpaths = ["tests"]
