@@ -18,6 +18,7 @@ BATCHES_DIR = PROJECT_DIR / "data" / "customer_batches"  # new customers, withou
 ACTUAL_CHURN_DIR = PROJECT_DIR / "data" / "actual_churn"  # the real answers, used only for monitoring
 CURRENT_BATCH_FILE = PROJECT_DIR / "data" / "processed" / "current_batch.csv"  # the batch being predicted, cleaned
 PREDICTIONS_DIR = PROJECT_DIR / "data" / "predictions"
+MONITORING_FILE = PROJECT_DIR / "data" / "monitoring" / "batch_scores.csv"  # model scores for each predicted batch
 
 # Saved model
 MODEL_FILE = PROJECT_DIR / "models" / "churn_model.joblib"
