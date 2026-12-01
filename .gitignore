@@ -1,10 +1,11 @@
 # Virtual environment
 .venv/
 
-# Data and model files (never committed)
+# Data, model and MLflow files (never committed)
 data/
 models/
 mlruns/
+mlflow/
 
 # Airflow task logs
 logs/

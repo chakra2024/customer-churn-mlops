@@ -1,6 +1,7 @@
 # Airflow for the churn project, trimmed from the official Airflow 3.3.2 docker-compose file.
 # It runs 4 containers: postgres, api-server (web UI), scheduler and dag-processor,
 # plus airflow-init, which runs once to set up the database and the login user.
+# A 5th container, mlflow, tracks the training runs (http://localhost:5000).
 #
 # First time:  docker compose up airflow-init
 # Start:       docker compose up -d
@@ -93,6 +94,27 @@ services:
       _AIRFLOW_WWW_USER_CREATE: "true"
       _AIRFLOW_WWW_USER_USERNAME: airflow
       _AIRFLOW_WWW_USER_PASSWORD: airflow
+
+  # MLflow server: records training runs and registered models. Web UI at http://localhost:5000
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.17.2
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --workers 1
+      --allowed-hosts localhost:*,127.0.0.1:*,mlflow:*
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+    environment:
+      # Turn off MLflow's background job workers (used by its AI-evaluation features, not by us).
+      # This saves about 1 GB of RAM.
+      MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"
+    ports:
+      - "5000:5000"
+    volumes:
+      # Runs (mlflow.db) and model files (artifacts/) are saved in the project's mlflow/ folder
+      - ./mlflow:/mlflow
 
 # Docker-managed storage, so Airflow's database survives "docker compose down"
 volumes:
