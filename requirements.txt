@@ -6,6 +6,14 @@ joblib==1.6.0
 # Experiment tracking (light client; the MLflow server runs in Docker)
 mlflow-skinny==3.17.2
 
+# Needed to load models trained inside Airflow (they can contain dill references)
+dill==0.4.1
+
+# Web API (httpx is needed by FastAPI's TestClient in the tests)
+fastapi==0.162.7
+uvicorn==0.55.0
+httpx==0.28.1
+
 # Charts and notebooks
 matplotlib==3.11.2
 seaborn==0.13.2
