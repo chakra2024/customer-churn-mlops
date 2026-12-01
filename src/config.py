@@ -16,6 +16,7 @@ CLEAN_FILE = PROJECT_DIR / "data" / "processed" / "historical_clean.csv"  # hist
 TEST_SET_FILE = PROJECT_DIR / "data" / "processed" / "test_set.csv"  # the 20% test rows, used to evaluate the model
 BATCHES_DIR = PROJECT_DIR / "data" / "customer_batches"  # new customers, without Churn
 ACTUAL_CHURN_DIR = PROJECT_DIR / "data" / "actual_churn"  # the real answers, used only for monitoring
+CURRENT_BATCH_FILE = PROJECT_DIR / "data" / "processed" / "current_batch.csv"  # the batch being predicted, cleaned
 PREDICTIONS_DIR = PROJECT_DIR / "data" / "predictions"
 
 # Saved model
