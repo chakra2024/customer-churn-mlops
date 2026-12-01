@@ -5,7 +5,7 @@
 data/
 models/
 mlruns/
-mlflow/
+mlflow_data/
 
 # Airflow task logs
 logs/

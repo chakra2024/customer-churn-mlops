@@ -27,6 +27,8 @@ x-airflow-common:
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
     # Lets the DAGs import our code with "from src ..."
     PYTHONPATH: /opt/airflow
+    # Where the training code sends its runs: the mlflow container (see config.py)
+    MLFLOW_TRACKING_URI: http://mlflow:5000
   volumes:
     # Project folders shared between the laptop and the containers
     - ./dags:/opt/airflow/dags
@@ -113,8 +115,8 @@ services:
     ports:
       - "5000:5000"
     volumes:
-      # Runs (mlflow.db) and model files (artifacts/) are saved in the project's mlflow/ folder
-      - ./mlflow:/mlflow
+      # Runs (mlflow.db) and model files (artifacts/) are saved in the project's mlflow_data/ folder
+      - ./mlflow_data:/mlflow
 
 # Docker-managed storage, so Airflow's database survives "docker compose down"
 volumes:
