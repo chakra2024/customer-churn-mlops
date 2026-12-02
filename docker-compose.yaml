@@ -109,7 +109,7 @@ services:
       --backend-store-uri sqlite:////mlflow/mlflow.db
       --artifacts-destination /mlflow/artifacts
     environment:
-      # Turn off MLflow's background job workers (used by its AI-evaluation features, not by us).
+      # Turn off MLflow's background job workers (used by its LLM evaluation features, not by us).
       # This saves about 1 GB of RAM.
       MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"
     ports:
